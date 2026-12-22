@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>测试你的动物塑</title>
+<style>
+  :root {
+    --bg: #FBF8F3;
+    --ink: #1F3B2C;
+    --ink-soft: #4A6B58;
+    --accent: #2D5A3D;
+    --accent-light: #E8F0EB;
+    --card: #FFFFFF;
+    --border: #DCE5DF;
+    --muted: #8A9A90;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    line-height: 1.7;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 60px;
+  }
+  .container { max-width: 720px; width: 100%; }
+
+  /* 通用页面切换 */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== 封面页 ===== */
+  .cover {
+    text-align: center;
+    padding: 64px 0 48px;
+  }
+  .cover .badge {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .cover h1 {
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .cover .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 420px;
+    margin: 0 auto 28px;
+  }
+  .cover .info-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 8px 18px;
+    border-radius: 24px;
+    margin-bottom: 36px;
+  }
+  .cover-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+  .cover-btn-primary {
+    padding: 16px 24px;
+    border-radius: 14px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s;
+    box-shadow: 0 4px 14px rgba(45, 90, 61, 0.2);
+  }
+  .cover-btn-primary:hover { background: #234A30; }
+  .cover-btn-outline {
+    padding: 14px 24px;
+    border-radius: 14px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--ink-soft);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .cover-btn-outline:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .cover .cover-footnote {
+    margin-top: 40px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ===== 顶部链接栏 ===== */
+  .top-link-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+  }
+  .link-pill {
+    font-size: 13px;
+    color: var(--accent);
+    background: var(--accent-light);
+    border: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .link-pill:hover { background: var(--accent); color: #fff; }
+
+  /* ===== 测试页 ===== */
+  .progress-wrap { margin-bottom: 24px; }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(31, 59, 44, 0.04);
+  }
+  .question-num {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .question-text {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 15px;
+    color: var(--ink);
+    text-align: left;
+    line-height: 1.5;
+  }
+  .option:hover { border-color: var(--accent); background: var(--accent-light); }
+  .option.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .option .letter {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.2s ease;
+    margin-top: 1px;
+  }
+  .option.selected .letter {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .nav-buttons { display: flex; gap: 12px; margin-top: 24px; }
+  .btn {
+    flex: 1;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #234A30; }
+  .btn-primary:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--ink-soft); }
+  .btn-outline:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .btn-outline:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* ===== 结果页 ===== */
+  .result-top-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+  }
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 28px;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(31, 59, 44, 0.06);
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .result-emoji { font-size: 64px; margin-bottom: 12px; line-height: 1; }
+  .result-label {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    background: var(--accent-light);
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .result-name { font-size: 32px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  .result-en { font-size: 13px; color: var(--muted); letter-spacing: 1px; margin-bottom: 20px; }
+  .result-desc {
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.8;
+    text-align: left;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .result-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .trait-tag {
+    font-size: 13px;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 5px 14px;
+    border-radius: 20px;
+  }
+  .result-note { font-size: 12px; color: var(--muted); margin-top: 16px; line-height: 1.6; }
+  .restart-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s;
+  }
+  .restart-btn:hover { background: #234A30; }
+
+  /* ===== 动物塑大全页 ===== */
+  .all-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .all-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .back-btn {
+    font-size: 13px;
+    color: var(--ink-soft);
+    background: transparent;
+    border: 1.5px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .all-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .all-chip {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .all-chip:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    transform: translateY(-2px);
+  }
+  .all-chip .emoji { display: block; font-size: 28px; margin-bottom: 6px; }
+  .all-chip .name { font-size: 13px; font-weight: 600; color: var(--ink); }
+
+  /* 动物塑简介弹窗 */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(31, 59, 44, 0.4);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .modal-mask.show { display: flex; }
+  .modal-card {
+    background: var(--card);
+    border-radius: 20px;
+    max-width: 440px;
+    width: 100%;
+    padding: 32px 24px 24px;
+    text-align: center;
+    box-shadow: 0 12px 40px rgba(31, 59, 44, 0.2);
+    position: relative;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    font-size: 22px;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .modal-close:hover { color: var(--ink); }
+  .modal-emoji { font-size: 52px; margin-bottom: 8px; }
+  .modal-name { font-size: 24px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+  .modal-en { font-size: 12px; color: var(--muted); letter-spacing: 1px; margin-bottom: 14px; }
+  .modal-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .modal-traits span {
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 3px 10px;
+    border-radius: 14px;
+  }
+  .modal-desc {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.8;
+    text-align: left;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  @media (max-width: 480px) {
+    .cover h1 { font-size: 26px; }
+    .question-card { padding: 20px 16px; }
+    .question-text { font-size: 16px; }
+    .option { padding: 12px 14px; font-size: 14px; }
+    .result-name { font-size: 26px; }
+    .all-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ===== 封面页 ===== -->
+  <div class="page active" id="coverPage">
+    <div class="cover">
+      <div class="badge">ANIMAL PERSONA</div>
+      <h1>测试你的动物塑</h1>
+      <p class="subtitle">48 道题，16 种动物塑。找到你性格里那只藏着的动物。</p>
+      <div class="info-row">⏱ 预计用时：约 6–8 分钟</div>
+      <div class="cover-actions">
+        <button class="cover-btn-primary" id="startBtn">开始测试</button>
+        <button class="cover-btn-outline" id="coverAllBtn">查看动物塑大全 →</button>
+      </div>
+      <p class="cover-footnote">测试结果仅供娱乐参考</p>
+    </div>
+  </div>
+
+  <!-- ===== 测试页 ===== -->
+  <div class="page" id="quizPage">
+    <div class="top-link-bar">
+      <button class="link-pill" id="quizAllBtn">动物塑大全</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="progressText">第 1 / 48 题</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <div class="question-num" id="questionNum">Q1</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-outline" id="prevBtn" disabled>上一题</button>
+      <button class="btn btn-primary" id="nextBtn" disabled>下一题</button>
+    </div>
+  </div>
+
+  <!-- ===== 结果页 ===== -->
+  <div class="page" id="resultPage">
+    <div class="result-top-bar">
+      <button class="link-pill" id="resultAllBtn">动物塑大全</button>
+    </div>
+
+    <div class="result-card">
+      <div class="result-emoji" id="resultEmoji"></div>
+      <div class="result-label">你的动物塑是</div>
+      <div class="result-name" id="resultName"></div>
+      <div class="result-en" id="resultEn"></div>
+      <div class="result-desc" id="resultDesc"></div>
+      <div class="result-traits" id="resultTraits"></div>
+      <div class="result-note">测试结果仅供参考，人的性格远比标签丰富。</div>
+    </div>
+    <button class="restart-btn" id="restartBtn">重新测试</button>
+  </div>
+
+  <!-- ===== 动物塑大全页 ===== -->
+  <div class="page" id="allPage">
+    <div class="all-header">
+      <h2>动物塑大全</h2>
+      <button class="back-btn" id="allBackBtn">← 返回</button>
+    </div>
+    <div class="all-grid" id="allGrid"></div>
+  </div>
+
+</div>
+
+<!-- 动物塑简介弹窗 -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose">×</button>
+    <div class="modal-emoji" id="modalEmoji"></div>
+    <div class="modal-name" id="modalName"></div>
+    <div class="modal-en" id="modalEn"></div>
+    <div class="modal-traits" id="modalTraits"></div>
+    <div class="modal-desc" id="modalDesc"></div>
+  </div>
+</div>
+
+<script>
+// ========== 16 种动物塑 ==========
+const ANIMALS = [
+  { id: 'cat', name: '猫塑', emoji: '🐱', en: 'CAT', traits: ['独立', '傲娇', '慵懒', '好奇心强'],
+    desc: '你有自己的节奏，不轻易被外界打乱。表面疏离，实则内心柔软。你享受独处，但也渴望被懂得。领地意识强，对信任的人才会露出肚皮。' },
+  { id: 'dog', name: '狗塑', emoji: '🐶', en: 'DOG', traits: ['忠诚', '热情', '直率', '元气'],
+    desc: '你是人群里的太阳。热情、直率、不记仇，对认定的人掏心掏肺。你需要被认可、被回应，但也懂得在关键时刻站出来保护在乎的人。' },
+  { id: 'wolf', name: '狼塑', emoji: '🐺', en: 'WOLF', traits: ['孤傲', '强大', '警觉', '重伙伴'],
+    desc: '你独立、警觉，不轻易信任，但一旦认定伙伴便生死相随。你有领导力却不张扬，习惯用行动说话。疏离感是你的铠甲，内里是炽热的忠诚。' },
+  { id: 'fox', name: '狐塑', emoji: '🦊', en: 'FOX', traits: ['聪明', '机灵', '优雅', '腹黑'],
+    desc: '你聪明、敏锐，善于观察和适应。优雅的外表下藏着一点狡黠，爱恶作剧也懂分寸。你精明但不世故，知道什么时候该进，什么时候该退。' },
+  { id: 'rabbit', name: '兔塑', emoji: '🐰', en: 'RABBIT', traits: ['温和', '警觉', '敏捷', '反差'],
+    desc: '你看起来温和无害，实则警觉性极高，行动力强。容易受惊，但恢复也快。表象温顺，内里可能藏着意想不到的倔强和腹黑。' },
+  { id: 'owl', name: '猫头鹰塑', emoji: '🦉', en: 'OWL', traits: ['智慧', '沉稳', '敏锐', '学者气'],
+    desc: '你沉稳、深思熟虑，观察力敏锐。喜欢在安静中思考，在独处中充电。动作或许不快，但每一步都精准。神秘感与知识感并存。' },
+  { id: 'deer', name: '小鹿塑', emoji: '🦌', en: 'DEER', traits: ['优雅', '灵动', '敏感', '神性'],
+    desc: '你优雅、温和，带着一种天然的灵动感。警觉性高，对环境的细微变化格外敏感。内心干净，有一种不染尘俗的气质。' },
+  { id: 'snake', name: '蛇塑', emoji: '🐍', en: 'SNAKE', traits: ['神秘', '冷静', '耐心', '野心'],
+    desc: '你神秘、冷静，有极强的耐心。感官敏锐，不轻易表露自己。有着深藏的野心和心机，言语或能力上自带“毒性”，让人不敢轻视。' },
+  { id: 'eagle', name: '鹰塑', emoji: '🦅', en: 'EAGLE', traits: ['高傲', '自由', '大局观', '强大'],
+    desc: '你向往自由，注重大局，目标明确。气场强大，独立不依附。你习惯从高处俯瞰全局，不纠结于琐碎，领导力浑然天成。' },
+  { id: 'bear', name: '熊塑', emoji: '🐻', en: 'BEAR', traits: ['沉稳', '可靠', '保护欲', '爆发力'],
+    desc: '你沉稳可靠，给人极强的安全感。平时温和憨厚，但被激怒时爆发力惊人。你是团队里的盾，是朋友身后的那堵墙。' },
+  { id: 'otter', name: '水獭塑', emoji: '🦦', en: 'OTTER', traits: ['活泼', '顽皮', '治愈', '社交'],
+    desc: '你活泼、顽皮，好奇心旺盛。喜欢群体生活，治愈系元气满满。和你在一起，空气都会变得轻松。你懂得享受当下的快乐。' },
+  { id: 'hedgehog', name: '刺猬塑', emoji: '🦔', en: 'HEDGEHOG', traits: ['防御', '柔软', '慢热', '谨慎'],
+    desc: '你防备心重，慢热，需要安全感。外表有刺，内里柔软。容易炸毛，但炸毛之后往往自己先不好意思。你渴望被温柔以待。' },
+  { id: 'sloth', name: '树懒塑', emoji: '🦥', en: 'SLOTH', traits: ['慵懒', '佛系', '节能', '哲学'],
+    desc: '你与世无争，慢性子，佛系节能主义。不是懒，是懂得把精力花在值得的地方。你有一种松弛的哲学感，让人羡慕却学不来。' },
+  { id: 'raven', name: '渡鸦塑', emoji: '🐦‍⬛', en: 'RAVEN', traits: ['聪明', '神秘', '信息控', '适应力'],
+    desc: '你聪明、神秘，信息收集能力极强。适应力强，能在任何环境里找到生存之道。你身上有一种亦正亦邪的气质，让人捉摸不透。' },
+  { id: 'butterfly', name: '蝴蝶塑', emoji: '🦋', en: 'BUTTERFLY', traits: ['美丽', '脆弱', '蜕变', '难以捉摸'],
+    desc: '你美丽、优雅，带着一种易碎的质感。象征着蜕变与重生，难以捉摸，像梦境一样飘忽。你的人生往往有几次彻底的自我更新。' },
+  { id: 'lizard', name: '蜥蜴塑', emoji: '🦎', en: 'LIZARD', traits: ['适应', '耐心', '敏锐', '再生'],
+    desc: '你适应力极强，耐心十足，感官敏锐。拥有惊人的再生能力——跌倒后总能重新站起来。你低调、务实，在沉默中积蓄力量。' }
+];
+
+// ========== 48 道题目 ==========
+const QUESTIONS = [
+  { q: '周末早晨，你通常的状态是？', opts: [
+    { t: '早早醒来，已经规划好一天', a: 'eagle' },
+    { t: '醒了但躺着，刷手机不想动', a: 'sloth' },
+    { t: '被闹钟吵醒，挣扎后继续睡', a: 'cat' },
+    { t: '早就醒了，悄声做自己的事', a: 'owl' }
+  ]},
+  { q: '小组合作时，你更倾向的角色是？', opts: [
+    { t: '主动组织，分配任务', a: 'wolf' },
+    { t: '默默完成自己擅长的部分', a: 'bear' },
+    { t: '提出创意点子，但不一定执行', a: 'fox' },
+    { t: '配合大家，做什么都行', a: 'dog' }
+  ]},
+  { q: '面对突发变故，你的第一反应是？', opts: [
+    { t: '立刻想替代方案', a: 'eagle' },
+    { t: '有点失落，但很快调整', a: 'rabbit' },
+    { t: '“太好了，正好休息”', a: 'sloth' },
+    { t: '先观察情况再行动', a: 'snake' }
+  ]},
+  { q: '在社交场合，你通常是？', opts: [
+    { t: '活跃气氛的中心', a: 'dog' },
+    { t: '角落观察，偶尔插话', a: 'owl' },
+    { t: '只跟熟悉的人待在一起', a: 'hedgehog' },
+    { t: '游刃有余，跟谁都能聊', a: 'fox' }
+  ]},
+  { q: '你更看重朋友的什么特质？', opts: [
+    { t: '忠诚可靠', a: 'wolf' },
+    { t: '有趣好玩', a: 'otter' },
+    { t: '聪明有见地', a: 'raven' },
+    { t: '温柔不冒犯', a: 'deer' }
+  ]},
+  { q: '有人冒犯了你，你会？', opts: [
+    { t: '当场怼回去', a: 'eagle' },
+    { t: '表面没事，心里记着', a: 'snake' },
+    { t: '先愣住，事后越想越气', a: 'hedgehog' },
+    { t: '算了，不想计较', a: 'sloth' }
+  ]},
+  { q: '你的房间通常是什么状态？', opts: [
+    { t: '整洁有序，东西各有位置', a: 'owl' },
+    { t: '乱中有序，只有我知道东西在哪', a: 'fox' },
+    { t: '舒适就行，乱一点无所谓', a: 'cat' },
+    { t: '极简，东西越少越好', a: 'lizard' }
+  ]},
+  { q: '你更喜欢的周末活动是？', opts: [
+    { t: '户外运动，出汗才爽', a: 'dog' },
+    { t: '宅家看剧，谁也别叫我', a: 'cat' },
+    { t: '约朋友吃饭聊天', a: 'otter' },
+    { t: '一个人逛展、看书', a: 'owl' }
+  ]},
+  { q: '面对新环境，你通常？', opts: [
+    { t: '兴奋，迫不及待探索', a: 'otter' },
+    { t: '谨慎观察，慢慢适应', a: 'lizard' },
+    { t: '有点紧张，需要时间', a: 'rabbit' },
+    { t: '无所谓，在哪都能活', a: 'raven' }
+  ]},
+  { q: '你觉得自己更像哪种“气场”？', opts: [
+    { t: '强大有压迫感', a: 'eagle' },
+    { t: '神秘让人猜不透', a: 'snake' },
+    { t: '温和让人放松', a: 'deer' },
+    { t: '可靠让人安心', a: 'bear' }
+  ]},
+  { q: '做决定时，你更依赖？', opts: [
+    { t: '逻辑和分析', a: 'owl' },
+    { t: '直觉和感觉', a: 'deer' },
+    { t: '经验和教训', a: 'lizard' },
+    { t: '当下想要什么', a: 'cat' }
+  ]},
+  { q: '你最容易因为什么而烦躁？', opts: [
+    { t: '被人打扰独处', a: 'cat' },
+    { t: '事情失控', a: 'eagle' },
+    { t: '被忽视', a: 'dog' },
+    { t: '被迫社交', a: 'hedgehog' }
+  ]},
+  { q: '如果变成动物，你希望？', opts: [
+    { t: '自由飞翔，俯瞰世界', a: 'eagle' },
+    { t: '独来独往，无人能敌', a: 'wolf' },
+    { t: '被所有人喜欢', a: 'dog' },
+    { t: '安静躲着，不被发现', a: 'rabbit' }
+  ]},
+  { q: '你的说话风格更接近？', opts: [
+    { t: '直接了当，不绕弯子', a: 'bear' },
+    { t: '含蓄委婉，留有余地', a: 'deer' },
+    { t: '幽默带刺，爱调侃', a: 'fox' },
+    { t: '少说多听，一针见血', a: 'snake' }
+  ]},
+  { q: '你更害怕哪种情况？', opts: [
+    { t: '被束缚，失去自由', a: 'eagle' },
+    { t: '被遗忘，无人记得', a: 'dog' },
+    { t: '被看穿，失去神秘', a: 'snake' },
+    { t: '被伤害，信任崩塌', a: 'hedgehog' }
+  ]},
+  { q: '朋友难过时，你会？', opts: [
+    { t: '陪在身边，安静倾听', a: 'bear' },
+    { t: '想办法逗对方笑', a: 'otter' },
+    { t: '帮对方分析问题', a: 'owl' },
+    { t: '先观察，需要时才上前', a: 'deer' }
+  ]},
+  { q: '你更享受哪种状态？', opts: [
+    { t: '忙碌充实，有目标感', a: 'eagle' },
+    { t: '慵懒放松，什么都不做', a: 'sloth' },
+    { t: '和喜欢的人待在一起', a: 'dog' },
+    { t: '沉浸在自己的世界里', a: 'cat' }
+  ]},
+  { q: '别人对你的第一印象通常是？', opts: [
+    { t: '高冷不好接近', a: 'wolf' },
+    { t: '温和好相处', a: 'rabbit' },
+    { t: '有趣好玩', a: 'otter' },
+    { t: '靠谱稳重', a: 'bear' }
+  ]},
+  { q: '你对待规则的态度是？', opts: [
+    { t: '遵守，但只遵守合理的', a: 'wolf' },
+    { t: '规则是用来灵活变通的', a: 'fox' },
+    { t: '尽量不惹麻烦就行', a: 'rabbit' },
+    { t: '我自有一套规则', a: 'eagle' }
+  ]},
+  { q: '你更常出现的情绪是？', opts: [
+    { t: '平静，没什么大波动', a: 'sloth' },
+    { t: '好奇，总想探索', a: 'otter' },
+    { t: '警觉，随时准备应对', a: 'hedgehog' },
+    { t: '淡定，一切尽在掌握', a: 'snake' }
+  ]},
+  { q: '你更喜欢哪种美？', opts: [
+    { t: '凌厉、有力量感', a: 'eagle' },
+    { t: '优雅、有距离感', a: 'deer' },
+    { t: '灵动、有生命力', a: 'butterfly' },
+    { t: '低调、有质感', a: 'raven' }
+  ]},
+  { q: '如果养宠物，你更想要？', opts: [
+    { t: '狗，热情黏人', a: 'dog' },
+    { t: '猫，独立省心', a: 'cat' },
+    { t: '鸟，聪明有趣', a: 'raven' },
+    { t: '不养，怕麻烦', a: 'sloth' }
+  ]},
+  { q: '你处理冲突的方式是？', opts: [
+    { t: '正面交锋，说清楚', a: 'bear' },
+    { t: '冷处理，等对方先低头', a: 'cat' },
+    { t: '迂回周旋，找共赢', a: 'fox' },
+    { t: '回避，不想正面冲突', a: 'rabbit' }
+  ]},
+  { q: '你更向往哪种生活？', opts: [
+    { t: '轰轰烈烈，有成就感', a: 'eagle' },
+    { t: '安安稳稳，岁月静好', a: 'deer' },
+    { t: '自由自在，无拘无束', a: 'cat' },
+    { t: '热热闹闹，有人陪伴', a: 'dog' }
+  ]},
+  { q: '你的注意力更容易被什么吸引？', opts: [
+    { t: '新奇的事物', a: 'otter' },
+    { t: '深奥的问题', a: 'owl' },
+    { t: '潜在的危险', a: 'hedgehog' },
+    { t: '可利用的机会', a: 'fox' }
+  ]},
+  { q: '你觉得自己最大的优点是？', opts: [
+    { t: '坚韧，能扛事', a: 'bear' },
+    { t: '聪明，学得快', a: 'raven' },
+    { t: '温柔，懂共情', a: 'deer' },
+    { t: '独立，不依赖', a: 'wolf' }
+  ]},
+  { q: '你更讨厌哪种人？', opts: [
+    { t: '虚伪做作', a: 'wolf' },
+    { t: '愚蠢且不自知', a: 'snake' },
+    { t: '吵闹没边界', a: 'cat' },
+    { t: '冷漠无情', a: 'dog' }
+  ]},
+  { q: '如果有一天空闲，你会？', opts: [
+    { t: '睡到自然醒，然后发呆', a: 'sloth' },
+    { t: '出门走走，随便逛逛', a: 'otter' },
+    { t: '把拖了很久的事做完', a: 'bear' },
+    { t: '学点新东西', a: 'lizard' }
+  ]},
+  { q: '你在团队中的存在感是？', opts: [
+    { t: '核心，大家会听我的', a: 'eagle' },
+    { t: '粘合剂，协调各方', a: 'dog' },
+    { t: '隐形但不可或缺', a: 'owl' },
+    { t: '独行侠，做好自己的事', a: 'wolf' }
+  ]},
+  { q: '你更容易信任哪种人？', opts: [
+    { t: '说话直接的人', a: 'bear' },
+    { t: '长期观察后确认的人', a: 'snake' },
+    { t: '对谁都好的人', a: 'dog' },
+    { t: '不太容易信任任何人', a: 'hedgehog' }
+  ]},
+  { q: '你更常做的梦是？', opts: [
+    { t: '飞翔或俯瞰', a: 'eagle' },
+    { t: '被追赶或逃跑', a: 'rabbit' },
+    { t: '平静的日常', a: 'sloth' },
+    { t: '奇幻或解谜', a: 'raven' }
+  ]},
+  { q: '别人夸你什么你会最开心？', opts: [
+    { t: '“你真可靠”', a: 'bear' },
+    { t: '“你真聪明”', a: 'fox' },
+    { t: '“你真好看”', a: 'butterfly' },
+    { t: '“你真有意思”', a: 'otter' }
+  ]},
+  { q: '你面对压力时通常？', opts: [
+    { t: '硬扛，扛过去就好了', a: 'bear' },
+    { t: '躲起来，自己消化', a: 'hedgehog' },
+    { t: '找方法，一步步解决', a: 'lizard' },
+    { t: '摆烂，压力自然消失', a: 'sloth' }
+  ]},
+  { q: '你更喜欢的季节是？', opts: [
+    { t: '春天，万物复苏', a: 'rabbit' },
+    { t: '夏天，热烈奔放', a: 'dog' },
+    { t: '秋天，沉静收获', a: 'owl' },
+    { t: '冬天，蛰伏蓄力', a: 'snake' }
+  ]},
+  { q: '你的眼神通常给人什么感觉？', opts: [
+    { t: '锐利，像在审视', a: 'eagle' },
+    { t: '温和，带点疏离', a: 'deer' },
+    { t: '灵动，充满好奇', a: 'otter' },
+    { t: '深沉，看不透', a: 'snake' }
+  ]},
+  { q: '你更愿意把时间花在？', opts: [
+    { t: '提升自己', a: 'eagle' },
+    { t: '陪伴重要的人', a: 'dog' },
+    { t: '探索感兴趣的事', a: 'raven' },
+    { t: '什么都不做，放空', a: 'sloth' }
+  ]},
+  { q: '如果被误解，你会？', opts: [
+    { t: '直接解释清楚', a: 'bear' },
+    { t: '懒得解释，懂的人自然懂', a: 'cat' },
+    { t: '用行动证明', a: 'wolf' },
+    { t: '心里难受但不说', a: 'rabbit' }
+  ]},
+  { q: '你更欣赏哪种动物？', opts: [
+    { t: '鹰，自由强大', a: 'eagle' },
+    { t: '狼，孤傲忠诚', a: 'wolf' },
+    { t: '猫，独立优雅', a: 'cat' },
+    { t: '鹿，温和灵动', a: 'deer' }
+  ]},
+  { q: '你的决策速度通常是？', opts: [
+    { t: '很快，不纠结', a: 'eagle' },
+    { t: '很慢，反复权衡', a: 'owl' },
+    { t: '看心情', a: 'cat' },
+    { t: '凭直觉，不费力', a: 'deer' }
+  ]},
+  { q: '你更享受哪种社交？', opts: [
+    { t: '一对一的深度聊', a: 'owl' },
+    { t: '一群人的热闹', a: 'dog' },
+    { t: '线上聊天，不用见面', a: 'hedgehog' },
+    { t: '不社交，自己待着', a: 'sloth' }
+  ]},
+  { q: '你身上最明显的“动物感”是？', opts: [
+    { t: '警觉，随时准备', a: 'rabbit' },
+    { t: '慵懒，能躺不坐', a: 'cat' },
+    { t: '敏锐，一眼看穿', a: 'fox' },
+    { t: '沉稳，不动如山', a: 'bear' }
+  ]},
+  { q: '你更可能因为什么改变自己？', opts: [
+    { t: '为了变得更强', a: 'wolf' },
+    { t: '为了在乎的人', a: 'dog' },
+    { t: '为了活得自在', a: 'sloth' },
+    { t: '为了适应环境', a: 'lizard' }
+  ]},
+  { q: '你觉得自己更像哪种“存在”？', opts: [
+    { t: '天空的王者', a: 'eagle' },
+    { t: '暗处的猎手', a: 'snake' },
+    { t: '林间的精灵', a: 'deer' },
+    { t: '花间的过客', a: 'butterfly' }
+  ]},
+  { q: '你更愿意怎样度过夜晚？', opts: [
+    { t: '熬夜，夜里思路最清晰', a: 'owl' },
+    { t: '早早睡，养生要紧', a: 'bear' },
+    { t: '和朋友聊天到深夜', a: 'otter' },
+    { t: '安静地做自己的事', a: 'raven' }
+  ]},
+  { q: '你更看重过程还是结果？', opts: [
+    { t: '结果，过程不重要', a: 'eagle' },
+    { t: '过程，享受当下', a: 'otter' },
+    { t: '看情况，灵活调整', a: 'fox' },
+    { t: '都不太在意，顺其自然', a: 'sloth' }
+  ]},
+  { q: '你更可能因为什么而心动？', opts: [
+    { t: '强大可靠的人', a: 'wolf' },
+    { t: '温柔体贴的人', a: 'deer' },
+    { t: '聪明有趣的人', a: 'fox' },
+    { t: '真诚热情的人', a: 'dog' }
+  ]},
+  { q: '你更喜欢的休息方式是？', opts: [
+    { t: '一个人安静待着', a: 'cat' },
+    { t: '窝在熟悉的地方', a: 'hedgehog' },
+    { t: '自然里走走', a: 'deer' },
+    { t: '彻底躺平不动', a: 'sloth' }
+  ]},
+  { q: '如果只能保留一个特质，你会选？', opts: [
+    { t: '自由', a: 'eagle' },
+    { t: '忠诚', a: 'wolf' },
+    { t: '智慧', a: 'owl' },
+    { t: '生命力', a: 'lizard' }
+  ]}
+];
+
+// ========== 状态与元素 ==========
+const LETTERS = ['A', 'B', 'C', 'D'];
+let currentIndex = 0;
+const answers = new Array(QUESTIONS.length).fill(null);
+let previousPage = 'coverPage'; // 记录从哪个页面进入大全
+
+const pages = {
+  cover: document.getElementById('coverPage'),
+  quiz: document.getElementById('quizPage'),
+  result: document.getElementById('resultPage'),
+  all: document.getElementById('allPage')
+};
+
+const questionNum = document.getElementById('questionNum');
+const questionText = document.getElementById('questionText');
+const optionsContainer = document.getElementById('optionsContainer');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const progressText = document.getElementById('progressText');
+const progressPercent = document.getElementById('progressPercent');
+const progressFill = document.getElementById('progressFill');
+const allGrid = document.getElementById('allGrid');
+
+const modalMask = document.getElementById('modalMask');
+const modalEmoji = document.getElementById('modalEmoji');
+const modalName = document.getElementById('modalName');
+const modalEn = document.getElementById('modalEn');
+const modalTraits = document.getElementById('modalTraits');
+const modalDesc = document.getElementById('modalDesc');
+
+function showPage(name) {
+  Object.values(pages).forEach(p => p.classList.remove('active'));
+  pages[name].classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ========== 渲染题目 ==========
+function renderQuestion() {
+  const q = QUESTIONS[currentIndex];
+  questionNum.textContent = `Q${currentIndex + 1}`;
+  questionText.textContent = q.q;
+
+  optionsContainer.innerHTML = q.opts.map((opt, idx) => {
+    const selected = answers[currentIndex] === idx ? 'selected' : '';
+    return `
+      <div class="option ${selected}" data-idx="${idx}">
+        <span class="letter">${LETTERS[idx]}</span>
+        <span>${opt.t}</span>
+      </div>
+    `;
+  }).join('');
+
+  optionsContainer.querySelectorAll('.option').forEach(el => {
+    el.addEventListener('click', () => {
+      answers[currentIndex] = Number(el.dataset.idx);
+      renderQuestion();
+    });
+  });
+
+  progressText.textContent = `第 ${currentIndex + 1} / ${QUESTIONS.length} 题`;
+  const pct = Math.round(((currentIndex + 1) / QUESTIONS.length) * 100);
+  progressPercent.textContent = `${pct}%`;
+  progressFill.style.width = `${pct}%`;
+
+  updateButtons();
+}
+
+function updateButtons() {
+  prevBtn.disabled = currentIndex === 0;
+  nextBtn.disabled = answers[currentIndex] === null;
+  nextBtn.textContent = currentIndex === QUESTIONS.length - 1 ? '查看结果' : '下一题';
+}
+
+prevBtn.addEventListener('click', () => {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderQuestion();
+  }
+});
+
+nextBtn.addEventListener('click', () => {
+  if (answers[currentIndex] === null) return;
+  if (currentIndex < QUESTIONS.length - 1) {
+    currentIndex++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+});
+
+// ========== 结果 ==========
+function showResult() {
+  const scores = {};
+  ANIMALS.forEach(a => scores[a.id] = 0);
+  answers.forEach((optIdx, qIdx) => {
+    if (optIdx === null) return;
+    const animalId = QUESTIONS[qIdx].opts[optIdx].a;
+    scores[animalId] = (scores[animalId] || 0) + 1;
+  });
+
+  let bestId = ANIMALS[0].id;
+  let bestScore = -1;
+  ANIMALS.forEach(a => {
+    if (scores[a.id] > bestScore) {
+      bestScore = scores[a.id];
+      bestId = a.id;
+    }
+  });
+
+  const animal = ANIMALS.find(a => a.id === bestId);
+  document.getElementById('resultEmoji').textContent = animal.emoji;
+  document.getElementById('resultName').textContent = animal.name;
+  document.getElementById('resultEn').textContent = animal.en;
+  document.getElementById('resultDesc').textContent = animal.desc;
+  document.getElementById('resultTraits').innerHTML = animal.traits
+    .map(t => `<span class="trait-tag">${t}</span>`).join('');
+
+  showPage('result');
+}
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  currentIndex = 0;
+  answers.fill(null);
+  renderQuestion();
+  showPage('cover');
+});
+
+// ========== 动物塑大全 ==========
+function renderAllGrid() {
+  allGrid.innerHTML = ANIMALS.map(a => `
+    <div class="all-chip" data-id="${a.id}">
+      <span class="emoji">${a.emoji}</span>
+      <span class="name">${a.name}</span>
+    </div>
+  `).join('');
+
+  allGrid.querySelectorAll('.all-chip').forEach(el => {
+    el.addEventListener('click', () => {
+      const animal = ANIMALS.find(a => a.id === el.dataset.id);
+      openModal(animal);
+    });
+  });
+}
+
+function openModal(animal) {
+  modalEmoji.textContent = animal.emoji;
+  modalName.textContent = animal.name;
+  modalEn.textContent = animal.en;
+  modalTraits.innerHTML = animal.traits.map(t => `<span>${t}</span>`).join('');
+  modalDesc.textContent = animal.desc;
+  modalMask.classList.add('show');
+}
+
+document.getElementById('modalClose').addEventListener('click', () => {
+  modalMask.classList.remove('show');
+});
+modalMask.addEventListener('click', (e) => {
+  if (e.target === modalMask) modalMask.classList.remove('show');
+});
+
+// ========== 页面入口事件 ==========
+document.getElementById('startBtn').addEventListener('click', () => {
+  currentIndex = 0;
+  answers.fill(null);
+  renderQuestion();
+  showPage('quiz');
+});
+
+document.getElementById('coverAllBtn').addEventListener('click', () => {
+  previousPage = 'cover';
+  showPage('all');
+});
+document.getElementById('quizAllBtn').addEventListener('click', () => {
+  previousPage = 'quiz';
+  showPage('all');
+});
+document.getElementById('resultAllBtn').addEventListener('click', () => {
+  previousPage = 'result';
+  showPage('all');
+});
+document.getElementById('allBackBtn').addEventListener('click', () => {
+  showPage(previousPage);
+});
+
+// ========== 初始化 ==========
+renderAllGrid();
+renderQuestion();
+</script>
+</body>
+</html>
